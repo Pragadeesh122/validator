@@ -3091,7 +3091,8 @@ func isJWT(fl FieldLevel) bool {
 	return jWTRegex().MatchString(fl.Field().String())
 }
 
-// isHostnamePort validates a <dns>:<port> combination for fields typically used for socket address.
+// isHostnamePort validates an <host>:<port> combination for fields typically used for socket address,
+// where host is an IP address or a DNS hostname.
 func isHostnamePort(fl FieldLevel) bool {
 	val := fl.Field().String()
 	host, port, err := net.SplitHostPort(val)
@@ -3105,9 +3106,9 @@ func isHostnamePort(fl FieldLevel) bool {
 		return false
 	}
 
-	// If host is specified, it should match a DNS name
+	// If host is specified, it should match an IP address or a DNS name
 	if host != "" {
-		return hostnameRegexRFC1123().MatchString(host)
+		return net.ParseIP(host) != nil || hostnameRegexRFC1123().MatchString(host)
 	}
 	return true
 }
